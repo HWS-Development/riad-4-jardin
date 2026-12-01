@@ -112,3 +112,20 @@ Ce sont des mesures de laboratoire. L’INP terrain, les données CrUX, l’inde
 - Production : 16/16 routes `200` avec runtime, `no-store`, canonical correcte et un H1 ; 404 réelle en anglais, sitemap runtime `200`, photo `200 image/webp` (120 410 octets). Chrome public 1440×900 et 390×844 : 11 photos décodées par viewport, pas de débordement horizontal, pas d’erreur JavaScript, SSE connecté, refus des cookies optionnels utilisable.
 - Publication Sanity réelle à 13:25 UTC : marqueur invisible temporaire sur `home.bookTitle`, propagation dans la page ouverte **1 599 ms**, identité de page inchangée, HTML initial frais confirmé, texte original et version publique restaurés. **0 webhook Sanity**, aucune reconstruction de contenu requise. Rapport : `artifacts/live-publication-check.json`.
 - Contrôle Lighthouse public rapide (une passe, pas une médiane) : performance 97, accessibilité 100, SEO 100 sur `/fr/` ; 100/100/100 sur `/en/contact/`. LCP respectifs 2,16 s et 1,75 s, CLS <0,002. Best Practices initialement 77 : Chrome signale l’action `mailto:` du formulaire de pied de page comme destination non sécurisée. Cette ancienne action est retirée, le transport JavaScript HTTPS conservé, avec un vrai lien e-mail de secours sans JavaScript ; recontrôle après publication dans les rapports de performance.
+
+### Mesures publiques finales — médiane de trois passes par URL
+
+Lighthouse **13.6.0**, mobile simulé par défaut, HTTPS public, le 01/12/2026 entre 13:33 et 13:36 UTC. Rapports : `artifacts/live-production-medians.json` et `artifacts/performance/` (ignorés par Git). Ces mesures de laboratoire ne prouvent pas un INP terrain.
+
+| Page | Performance | Accessibilité | Bonnes pratiques | SEO | LCP médian |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/fr/` | 98 | 100 | 100 | 100 | 2,00 s |
+| `/en/` | 99 | 100 | 100 | 100 | 1,98 s |
+| `/fr/chambres/` | 100 | 100 | 100 | 100 | 1,40 s |
+| `/en/rooms/` | 100 | 100 | 100 | 100 | 1,29 s |
+| `/fr/contact/` | 100 | 100 | 100 | 100 | 1,77 s |
+| `/en/contact/` | 100 | 100 | 100 | 100 | 1,87 s |
+
+CLS médian maximal : 0,001965 ; TBT médian maximal : 16 ms. L’avertissement de soumission mailto et les problèmes HTTPS associés ont disparu. Le navigateur signale encore la non-éligibilité BFCache (pages volontairement non cachées et flux temps réel) et des pistes d’optimisation d’images, sans régression des seuils ci-dessus.
+
+Vérification publique sans JavaScript : contenu lisible, formulaire inactif masqué, lien e-mail de secours visible et correct. Les redirections de l’ancien domaine, www et `/home2/` atteignent les pages canoniques en 200 en conservant `utm_source`; `robots.txt` répond en 200.

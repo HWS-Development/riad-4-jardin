@@ -4,6 +4,8 @@
 
 Le runtime décrit dans `CMS.md` est actif sur les 16 pages de `https://riad4jardins.com`, avec `Server: Vercel`, `X-HWS-Runtime: sanity-live-v1` et `Cache-Control: no-store`. Activation vérifiée à partir du commit **9ecc817**, branche GitHub **main**, déploiement Git automatique <https://vercel.com/oussama-hws-projects/riad-4-jardin-qtxg/H4DzJUPxm6ob4WpsmXGbCdookehX> (statut GitHub Vercel : success). Aucun changement d’hébergement/DNS effectué.
 
+Le correctif de secours de formulaire et la documentation de publication ont ensuite été déployés avec **c6933e2**, déploiement <https://vercel.com/oussama-hws-projects/riad-4-jardin-qtxg/w5ArnxV8DjJz1es89cWCcp7Un2Wb> (success). Les 18 passes Lighthouse publiques finales sur six routes FR/EN mesurent des performances médianes de 98 à 100 et 100 en accessibilité/bonnes pratiques/SEO ; voir `QA.md`.
+
 - Déploiement **initial du code** indispensable ; ensuite, une publication Sanity ne nécessite plus de build. Garder l’intégration Git pour les changements de code.
 - Vercel : `api/render.js` utilise le bundle généré `.ssr/live/entry.js`, prend en charge HTML/JSON/WebP/SSE ; durée maximale de fonction 60 s, flux SSE renouvelé avant 45 s. Les rewrites de `vercel.json` conservent la politique de migration et de slash.
 - Priorité de routage vérifiée sur le premier déploiement : les fichiers statiques Vercel passent avant les rewrites. Le postbuild retire donc les 16 HTML canoniques, le sitemap et llms du dossier statique **uniquement lorsque `VERCEL=1`** ; le moteur SSR embarque son propre secours. Les endpoints publics utilisent le slash final afin d’éviter les 308 de normalisation. Les documents restent générés pour les contrôles locaux et Cloudflare Pages.
