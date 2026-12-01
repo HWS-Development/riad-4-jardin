@@ -1,8 +1,8 @@
 # Publication — état et procédure
 
-## Mise à jour : runtime Sanity sans rebuild de contenu (pas encore publié)
+## Runtime Sanity sans rebuild de contenu — publié le 01/12/2026
 
-Le nouveau runtime décrit dans `CMS.md` est construit et testé localement. La réponse publique de `https://riad4jardins.com/fr/` indique toujours `Server: Vercel` et ne contient pas encore `X-HWS-Runtime: sanity-live-v1`. Aucun changement d’hébergement/DNS n’a été effectué pour cette évolution.
+Le runtime décrit dans `CMS.md` est actif sur les 16 pages de `https://riad4jardins.com`, avec `Server: Vercel`, `X-HWS-Runtime: sanity-live-v1` et `Cache-Control: no-store`. Activation vérifiée à partir du commit **9ecc817**, branche GitHub **main**, déploiement Git automatique <https://vercel.com/oussama-hws-projects/riad-4-jardin-qtxg/H4DzJUPxm6ob4WpsmXGbCdookehX> (statut GitHub Vercel : success). Aucun changement d’hébergement/DNS effectué.
 
 - Déploiement **initial du code** indispensable ; ensuite, une publication Sanity ne nécessite plus de build. Garder l’intégration Git pour les changements de code.
 - Vercel : `api/render.js` utilise le bundle généré `.ssr/live/entry.js`, prend en charge HTML/JSON/WebP/SSE ; durée maximale de fonction 60 s, flux SSE renouvelé avant 45 s. Les rewrites de `vercel.json` conservent la politique de migration et de slash.
@@ -10,7 +10,9 @@ Le nouveau runtime décrit dans `CMS.md` est construit et testé localement. La 
 - Cloudflare Pages : sortie `dist`, Worker avancé `_worker.js` et `_routes.json`. Ne pas imposer de cache HTML/API qui contredirait les headers `no-store`. Vérifier runtime, streaming, ressources et quotas sur le projet cible ; ne pas souscrire d’offre payante automatiquement.
 - Le postbuild conserve la finalisation des médias locaux quand son catalogue existe, puis embarque le template **après** son fingerprint. Sur un dépôt sans catalogue local, seule la préparation du runtime s’exécute.
 - La copie de travail initiale était partielle (HEAD `ad4846b`, sans remote). Les objets Git ont été récupérés sans toucher à ses fichiers, puis les seuls changements temps réel ont été réintégrés dans un checkout de livraison séparé basé sur GitHub `main` (`5cd0969807593125777f342626e2c48d5bb9b742`, « Add explicit cookie consent controls »). Les suppressions de documents/images et le catalogue local non committé sont laissés intacts dans la copie initiale ; ils ne font pas partie de cette livraison.
-- L’acceptation production reste à faire : header runtime, pages FR/EN, sitemap dynamique, images nouvelles, SSE, consentement et publication/restauration CMS réelle. Les essais actuels ne sont pas une preuve de déploiement.
+- Acceptation ciblée en production réussie : 16 routes, canonicals, 404 anglaise, sitemap dynamique, WebP, SSE connecté, contrôles navigateur mobile/ordinateur, publication/restauration CMS réelle. Le test de publication a mesuré 1 599 ms jusqu’à la page ouverte et confirmé le HTML initial actualisé sans rebuild. Les bascules initiales ont nécessité de corriger la priorité statique et les routes à slash final ; les 16 routes sont maintenant déclarées explicitement.
+
+Les sections suivantes sont conservées comme historique de la mise en place de novembre ; les points marqués à l’époque « à raccorder » sont remplacés par l’état de production ci-dessus.
 
 > **Orientation confirmée : React prérendu + Sanity Free.** WordPress/IONOS reste une option archivée, non mise en œuvre. Le Studio est réellement déployé ; le nouveau site et sa publication automatique sur le domaine public restent à raccorder au bon hébergement.
 

@@ -85,7 +85,11 @@ export default function Footer() {
         </div>
 
         {/* RIGHT: Email form */}
-        <form id="footer-form" action={`mailto:${settings.email}`} method="post" encType="text/plain" onSubmit={onSubmit} className="space-y-3">
+        <form id="footer-form" method="post" onSubmit={onSubmit} className="space-y-3">
+          <noscript>
+            <style>{'#footer-form > :not(noscript) { display: none; }'}</style>
+            <p>{copy('footer.failed', 'Envoi indisponible. Contactez-nous directement par e-mail ou par téléphone.', 'Unable to send. Please contact us directly by email or phone.')} <a href={`mailto:${settings.email}`} className="underline">{settings.email}</a></p>
+          </noscript>
           <label htmlFor="footerEmail" className="block text-lg font-semibold">
             {copy('footer.emailLabel', 'Votre adresse e-mail', 'Your email address')}
           </label>

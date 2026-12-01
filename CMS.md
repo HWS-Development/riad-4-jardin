@@ -1,8 +1,8 @@
 # Sanity Free — contenus du Riad 4 Jardins
 
-## Synchronisation sans rebuild — nouvelle implémentation, activation en attente
+## Synchronisation sans rebuild — active en production sur Vercel
 
-Le runtime temps réel est implémenté et testé localement. **Il n’est pas encore déclaré actif sur le domaine public**, qui répond actuellement depuis Vercel. Les sections historiques ci-dessous décrivent l’ancien fonctionnement prérendu.
+Le runtime temps réel est **actif sur https://riad4jardins.com**, vérifié le 01/12/2026 : les 16 pages répondent en `200`, avec `X-HWS-Runtime: sanity-live-v1` et `Cache-Control: no-store`. Une publication Sanity réelle réversible a atteint la page déjà ouverte sans rechargement en **1 599 ms**, et le nouveau HTML initial reflétait la même publication. Le texte d’origine a été restauré et sa restauration publique confirmée. C’est une mesure observée, pas une garantie de latence maximale ou de zéro délai. Les sections historiques ci-dessous décrivent l’ancien fonctionnement prérendu.
 
 Après **un déploiement initial du code** :
 
@@ -15,13 +15,13 @@ Après **un déploiement initial du code** :
 - Si Sanity est indisponible sur une nouvelle visite, le HTML de secours est renvoyé en **503**, non caché, avec `X-HWS-Content: fallback`. Le JSON échoue aussi en 503 ; le client ne remplace pas un contenu fonctionnel par une réponse d’erreur.
 - Dépublier un document ou retirer un champ rétablit les valeurs de repli du dépôt, pas une ancienne révision CMS embarquée. Les mises en page, nouvelles routes et changements de code exigent toujours un déploiement.
 
-### Activation et vérification restantes
+### Exploitation et vérification
 
-1. Publier le code sur l’hébergement choisi. **Ne pas migrer les domaines vers Cloudflare sans confirmation** : le serveur public est Vercel.
+1. Le déploiement initial a été effectué par push Git sur `main`, sans changement DNS. **Ne pas migrer les domaines vers Cloudflare sans confirmation** : le serveur public reste Vercel.
 2. Vercel : conserver `npm run build`, `dist`, les redirections, et ajouter les rewrites/fonction de `vercel.json`. Cloudflare Pages, si choisi : le même build génère le Worker avancé `dist/_worker.js` et `_routes.json` ; les médias statiques restent servis par les assets Pages.
-3. Vérifier le header public `X-HWS-Runtime: sanity-live-v1`, les 16 pages, la vraie 404, les cookies, les endpoints de contenu et le flux SSE.
-4. Effectuer une publication contrôlée réelle, vérifier le navigateur déjà ouvert **et** le HTML initial d’une nouvelle visite, puis restaurer le contenu de test. Le test navigateur actuel utilise un CMS local contrôlé ; aucun contenu client de production n’a été modifié pour ce test.
-5. Si un ancien webhook Sanity vers un deploy hook existe, l’identifier et désactiver uniquement ce déclencheur de rebuild de contenu après validation du runtime. Aucun webhook existant n’a été supprimé ici. Les déploiements Git restent utiles pour les changements de code.
+3. Vérifications publiques effectuées : runtime, 16 pages et canonicals, sitemap, vraie 404 anglaise, image `200 image/webp`, SSE connecté et 11 photos décodées sur chaque viewport mobile/ordinateur, sans débordement ni erreur JavaScript.
+4. Test réel disponible dans `studio/scripts/verify-live.mjs`, explicitement protégé par `CMS_VERIFY_WRITE=true`. Le test exécuté a ajouté un caractère invisible temporaire à un champ de texte ; la valeur originale et la restauration publique ont été vérifiées. Rapport local ignoré par Git : `artifacts/live-publication-check.json`.
+5. L’inspection authentifiée a confirmé **0 webhook Sanity** sur le projet : les publications ne déclenchent aucun deploy hook. Aucun webhook existant n’a été supprimé. Les déploiements Git restent utiles pour les changements de code.
 
 Commandes : `npm run build`, `npm test`, `npm run lint`, `npm run test:live`. `npm run preview` utilise le runtime ; `LIVE_CMS=false npm run preview` sert le secours statique. Aucun nouveau package ou abonnement n’est requis par le code. Surveiller néanmoins les quotas Sanity API/listeners, les invocations et le temps de fonction de l’hébergeur ; ce fonctionnement n’est pas une promesse de service illimité gratuit. La compatibilité du Worker est préparée mais son exécution et ses limites CPU doivent être vérifiées sur le projet Cloudflare cible avant publication.
 

@@ -4,7 +4,7 @@ Site React/Vite FR/EN, rendu statiquement à la construction, CMS Sanity Free et
 
 Domaine canonique : <https://riad4jardins.com>. Les anciennes URLs de `riad4jardin.com` sont configurées en redirection permanente avec conservation du chemin.
 
-**Orientation confirmée : Sanity Free.** Le Studio est déployé sur <https://riad-4-jardins-hws.sanity.studio/>, avec 21 documents éditoriaux et 47 images. Le site produit 16 pages FR/EN, dont les conditions confirmées. Le raccordement automatique du domaine public au build reste à finaliser ; voir `CMS.md` et `DEPLOYMENT.md`. L’option WordPress est archivée, non mise en œuvre.
+**Sanity Free + synchronisation à la publication active.** Le Studio est disponible sur <https://riad-4-jardins-hws.sanity.studio/>. Les 16 pages FR/EN de <https://riad4jardins.com> lisent les contenus publiés au moment de la requête et les pages ouvertes s’actualisent par SSE, sans rebuild de contenu. Un test réel réversible a mesuré 1,6 s de propagation, avec HTML initial et restauration vérifiés. L’hébergement reste Vercel ; aucun DNS n’a été migré. Voir `CMS.md`, `QA.md` et `DEPLOYMENT.md` pour les preuves, commandes et limites. WordPress reste une option archivée, non mise en œuvre.
 
 ## Démarrage
 
