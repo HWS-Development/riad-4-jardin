@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { generated } from './content.mjs';
+import { liveMedia } from '../src/site/live-media.js';
 
 const root = new URL('../', import.meta.url);
 export async function optimizeImages(snapshot) {
+  const live = process.env.VERCEL === '1';
   const sourceCache = new URL('.cache/sanity-images/', root);
   const outputCache = new URL('.cache/encoded-images/', root);
   await mkdir(sourceCache, { recursive: true });
@@ -32,7 +34,7 @@ export async function optimizeImages(snapshot) {
   images.push({ key: 'logo-full.png', input: await readFile(new URL('src/assets/logo-full.png', root)) });
   for (const name of ['hero.jpg', 'hero-cover2.png', 'hero-cover3.png']) images.push({ key: `hero/${name}`, input: await readFile(new URL(`public/images/${name}`, root)) });
   const downloads = new Map();
-  for (const locale of Object.values(snapshot.locales)) for (const image of Object.values(locale.images)) {
+  for (const locale of (live ? [] : Object.values(snapshot.locales))) for (const image of Object.values(locale.images)) {
     if (downloads.has(image.url)) {
       images.push({ key: image.src, input: downloads.get(image.url), crop: image.crop, slot: image.slot });
       continue;
@@ -65,9 +67,9 @@ export async function optimizeImages(snapshot) {
     const crop = originalCrop && Object.values(originalCrop).some(Boolean) ? originalCrop : undefined;
     const isLogo = (slot || key) === 'logo-full.png';
     const quality = isLogo ? 90 : 76;
-    const avifEnabled = (slot || key).startsWith('gallery/') || ['hero/hero.jpg', 'hero/hero-cover2.png', 'hero/hero-cover3.png', 'rooms/deluxe/main.jpg', 'spa/hero.jpg', 'restaurant/hero.jpg', 'home/garden.jpg', 'services/workshops.jpg'].includes(slot || key);
+    const avifEnabled = !live && ((slot || key).startsWith('gallery/') || ['hero/hero.jpg', 'hero/hero-cover2.png', 'hero/hero-cover3.png', 'rooms/deluxe/main.jpg', 'spa/hero.jpg', 'restaurant/hero.jpg', 'home/garden.jpg', 'services/workshops.jpg'].includes(slot || key));
     const avifQuality = (slot || key).startsWith('hero/') ? 40 : 50;
-    const hash = createHash('sha256').update(input).update(JSON.stringify({ crop, quality, avifQuality, pipeline: 'webp-avif-e5-v3' })).digest('hex').slice(0, 12);
+    const hash = createHash('sha256').update(input).update(JSON.stringify({ crop, quality, avifQuality, pipeline: live ? 'webp-live-fallback-v1' : 'webp-avif-e5-v3' })).digest('hex').slice(0, 12);
     const cacheKey = `${hash}:${avifEnabled}:${(slot || key).startsWith('hero/')}`;
     if (encoded.has(cacheKey)) { manifest[key] = encoded.get(cacheKey); continue; }
     const rotated = await sharp(input).rotate().toBuffer();
@@ -86,7 +88,7 @@ export async function optimizeImages(snapshot) {
     const avifs = [];
     for (const size of widths) {
       const name = `${hash}-${size}.webp`;
-      await encode(name, output => pipeline.clone().resize({ width: size, withoutEnlargement: true }).webp({ quality, effort: 5 }).toFile(output));
+      await encode(name, output => pipeline.clone().resize({ width: size, withoutEnlargement: true }).webp({ quality, effort: live ? 1 : 5 }).toFile(output));
       variants.push({ src: `/media/${name}`, width: size });
       if (avifEnabled) {
         const name = `${hash}-${size}.avif`;
@@ -106,7 +108,7 @@ export async function optimizeImages(snapshot) {
       const portraitAvifs = [];
       for (const size of portraitWidths) {
         const name = `${hash}-portrait-${size}.webp`;
-        await encode(name, output => pipeline.clone().resize({ width: size, height: Math.round(size * 8 / 5), fit: 'cover', position: 'centre', withoutEnlargement: true }).webp({ quality, effort: 5 }).toFile(output));
+        await encode(name, output => pipeline.clone().resize({ width: size, height: Math.round(size * 8 / 5), fit: 'cover', position: 'centre', withoutEnlargement: true }).webp({ quality, effort: live ? 1 : 5 }).toFile(output));
         portraits.push({ src: `/media/${name}`, width: size });
         if (avifEnabled) {
           const name = `${hash}-portrait-${size}.avif`;
@@ -120,11 +122,12 @@ export async function optimizeImages(snapshot) {
     encoded.set(cacheKey, manifest[key]);
   }
   await mkdir(generated, { recursive: true });
-  await writeFile(new URL('media.json', generated), JSON.stringify(manifest));
+  const publishedManifest = live ? liveMedia(snapshot, manifest) : manifest;
+  await writeFile(new URL('media.json', generated), JSON.stringify(publishedManifest));
   const logo = sharp(fileURLToPath(new URL('src/assets/logo-full.png', root)));
   await logo.resize({ width: 64, height: 64, fit: 'contain' }).png().toFile(fileURLToPath(new URL('public/favicon.png', root)));
   await mkdir(new URL('public/licenses/', root), { recursive: true });
   for (const font of ['inter', 'playfair-display']) await copyFile(new URL(`node_modules/@fontsource-variable/${font}/LICENSE`, root), new URL(`public/licenses/${font}-OFL.txt`, root));
-  console.log(`Images: ${Object.keys(manifest).length} originals; real WebP width variants generated.`);
-  return manifest;
+  console.log(live ? 'Images: repository WebP fallback generated; CMS images served on demand, no CMS re-encoding at build.' : `Images: ${Object.keys(manifest).length} originals; real WebP width variants generated.`);
+  return publishedManifest;
 }
