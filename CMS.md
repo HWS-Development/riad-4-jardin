@@ -1,5 +1,30 @@
 # Sanity Free — contenus du Riad 4 Jardins
 
+## Synchronisation sans rebuild — nouvelle implémentation, activation en attente
+
+Le runtime temps réel est implémenté et testé localement. **Il n’est pas encore déclaré actif sur le domaine public**, qui répond actuellement depuis Vercel. Les sections historiques ci-dessous décrivent l’ancien fonctionnement prérendu.
+
+Après **un déploiement initial du code** :
+
+- `Publish` actualise les textes, traductions, photos/recadrages, coordonnées, conditions et SEO des pages existantes sans lancer de build de contenu.
+- Chaque nouvelle requête HTML lit la perspective **published** de l’API Sanity non-CDN, puis rend le HTML complet et les métadonnées sur le serveur (`no-store`). Le sitemap est également généré à la demande.
+- Une page déjà ouverte reçoit les événements de publication par **SSE** (`/api/events`) et relit `/api/content`. La mise à jour React conserve les formulaires et la position de lecture ; les brouillons et les versions non publiées sont exclus.
+- Les nouveaux assets sont servis en WebP, avec variantes de largeur et dimensions, par `/api/image`. Le relais est limité au projet/dataset Sanity de ce site, sans URL arbitraire ni jeton public. Le contenu des images est adressé par hash et peut être mis en cache sans retarder une nouvelle photo.
+- Le relais SSE est de même origine : aucune permission CORS supplémentaire ni jeton Sanity dans le navigateur. Une seule connexion par page visible ; fermeture en arrière-plan, reconnexion et relecture à la reprise. Le flux se renouvelle avant la limite Vercel de 60 s.
+- Les publications ne sont pas temporisées par un TTL, un intervalle de polling normal ou un debounce. La latence réseau, le traitement Sanity et le téléchargement des photos restent incompressibles : **zéro milliseconde n’est pas garanti**. Une interruption réseau déclenche une reconnexion avec backoff ; le contenu déjà affiché reste visible, sans faux état de succès.
+- Si Sanity est indisponible sur une nouvelle visite, le HTML de secours est renvoyé en **503**, non caché, avec `X-HWS-Content: fallback`. Le JSON échoue aussi en 503 ; le client ne remplace pas un contenu fonctionnel par une réponse d’erreur.
+- Dépublier un document ou retirer un champ rétablit les valeurs de repli du dépôt, pas une ancienne révision CMS embarquée. Les mises en page, nouvelles routes et changements de code exigent toujours un déploiement.
+
+### Activation et vérification restantes
+
+1. Publier le code sur l’hébergement choisi. **Ne pas migrer les domaines vers Cloudflare sans confirmation** : le serveur public est Vercel.
+2. Vercel : conserver `npm run build`, `dist`, les redirections, et ajouter les rewrites/fonction de `vercel.json`. Cloudflare Pages, si choisi : le même build génère le Worker avancé `dist/_worker.js` et `_routes.json` ; les médias statiques restent servis par les assets Pages.
+3. Vérifier le header public `X-HWS-Runtime: sanity-live-v1`, les 16 pages, la vraie 404, les cookies, les endpoints de contenu et le flux SSE.
+4. Effectuer une publication contrôlée réelle, vérifier le navigateur déjà ouvert **et** le HTML initial d’une nouvelle visite, puis restaurer le contenu de test. Le test navigateur actuel utilise un CMS local contrôlé ; aucun contenu client de production n’a été modifié pour ce test.
+5. Si un ancien webhook Sanity vers un deploy hook existe, l’identifier et désactiver uniquement ce déclencheur de rebuild de contenu après validation du runtime. Aucun webhook existant n’a été supprimé ici. Les déploiements Git restent utiles pour les changements de code.
+
+Commandes : `npm run build`, `npm test`, `npm run lint`, `npm run test:live`. `npm run preview` utilise le runtime ; `LIVE_CMS=false npm run preview` sert le secours statique. Aucun nouveau package ou abonnement n’est requis par le code. Surveiller néanmoins les quotas Sanity API/listeners, les invocations et le temps de fonction de l’hébergeur ; ce fonctionnement n’est pas une promesse de service illimité gratuit. La compatibilité du Worker est préparée mais son exécution et ses limites CPU doivent être vérifiées sur le projet Cloudflare cible avant publication.
+
 ## État réel au 28/10/2026
 
 L’utilisateur a confirmé la poursuite avec Sanity. WordPress reste une option archivée, non mise en œuvre.

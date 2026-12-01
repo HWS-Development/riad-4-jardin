@@ -23,6 +23,10 @@ for (const match of template.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"
 }
 const origin = canonicalOrigin(process.env.SITE_URL || site.origin);
 const preview = process.env.SITE_NOINDEX === 'true' || process.env.VERCEL_ENV === 'preview' || Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
+// The postbuild media finalizer must fingerprint these references before the
+// portable SSR function is bundled. This directory is removed before shipping.
+await mkdir(new URL('.live/', root), { recursive: true });
+await writeFile(new URL('.live/template.json', root), JSON.stringify({ template, origin, preview, googleVerification: process.env.GOOGLE_SITE_VERIFICATION || '' }));
 const uniqueTitles = new Set(), uniqueDescriptions = new Set();
 const font = (await readdir(new URL('assets/', root))).find(file => file.startsWith('playfair-display-latin-wght-normal-') && file.endsWith('.woff2'));
 

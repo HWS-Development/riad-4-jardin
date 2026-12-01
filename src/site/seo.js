@@ -47,7 +47,7 @@ export function seoHead(route, data, snapshot, { origin, preview = false, google
     address: { '@type': 'PostalAddress', addressLocality: 'Marrakech', addressCountry: 'MA', ...(data.settings.streetAddress ? { streetAddress: data.settings.streetAddress } : {}), ...(data.settings.postalCode ? { postalCode: data.settings.postalCode } : {}) },
     ...(Number.isFinite(data.settings.latitude) && Number.isFinite(data.settings.longitude) ? { geo: { '@type': 'GeoCoordinates', latitude: data.settings.latitude, longitude: data.settings.longitude } } : {}),
     sameAs: [data.settings.instagram, data.settings.linkedin].filter(Boolean),
-    ...(image ? { image: `${origin}${image}` } : {}),
+    ...(image ? { image: new URL(image, origin).href } : {}),
     ...(data.settings.mapsUrl ? { hasMap: data.settings.mapsUrl } : {}),
     availableLanguage: ['French', 'English'],
   };
@@ -72,10 +72,10 @@ ${['fr', 'en', 'x-default'].map(locale => `<link rel="alternate" hreflang="${loc
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${route.locale === 'fr' ? 'fr_MA' : 'en_GB'}">
 <meta property="og:locale:alternate" content="${route.locale === 'fr' ? 'en_GB' : 'fr_MA'}">
-${image ? `<meta property="og:image" content="${origin}${image}"><meta property="og:image:alt" content="${escapeHtml(data.settings.name)} — Marrakech">` : ''}
+${image ? `<meta property="og:image" content="${escapeHtml(new URL(image, origin).href)}"><meta property="og:image:alt" content="${escapeHtml(data.settings.name)} — Marrakech">` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
-${image ? `<meta name="twitter:image" content="${origin}${image}">` : ''}
+${image ? `<meta name="twitter:image" content="${escapeHtml(new URL(image, origin).href)}">` : ''}
 ${indexable ? `<script type="application/ld+json">${safeJson({ '@context': 'https://schema.org', '@graph': graph })}</script>` : ''}`;
 }

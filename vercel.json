@@ -2,6 +2,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": { "api/render.js": { "maxDuration": 60 } },
   "trailingSlash": true,
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "riad4jardin\\.com" }], "destination": "https://riad4jardins.com/:path*", "statusCode": 301 },
@@ -25,6 +26,18 @@
     { "source": "/contact/", "destination": "/fr/contact/", "statusCode": 301 },
     { "source": "/conditions-reservation", "destination": "/fr/conditions-reservation/", "statusCode": 301 },
     { "source": "/conditions-reservation/", "destination": "/fr/conditions-reservation/", "statusCode": 301 }
+  ],
+  "rewrites": [
+    { "source": "/api/events/", "destination": "/api/render?__path=/api/events" },
+    { "source": "/api/content/", "destination": "/api/render?__path=/api/content" },
+    { "source": "/api/image/", "destination": "/api/render?__path=/api/image" },
+    { "source": "/api/events", "destination": "/api/render?__path=/api/events" },
+    { "source": "/api/content", "destination": "/api/render?__path=/api/content" },
+    { "source": "/api/image", "destination": "/api/render?__path=/api/image" },
+    { "source": "/fr/:path*", "destination": "/api/render?__path=/fr/:path*" },
+    { "source": "/en/:path*", "destination": "/api/render?__path=/en/:path*" },
+    { "source": "/sitemap.xml", "destination": "/api/render?__path=/sitemap.xml" },
+    { "source": "/llms.txt", "destination": "/api/render?__path=/llms.txt" }
   ],
   "headers": [
     { "source": "/media/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

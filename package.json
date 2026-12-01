@@ -7,6 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "postbuild": "node scripts/build-live.mjs",
     "dev": "npm run content:prepare && vite --host 127.0.0.1",
     "content:prepare": "node scripts/prepare.mjs",
     "build:render": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr && node scripts/prerender.mjs",
@@ -15,6 +16,7 @@
     "preview": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
+    "test:live": "playwright test --config=playwright.live.config.js",
     "measure": "node scripts/measure.mjs",
     "capture": "node scripts/capture.mjs",
     "cms:seed": "node scripts/seed-sanity.mjs",

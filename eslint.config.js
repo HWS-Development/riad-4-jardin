@@ -26,7 +26,7 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
     },
   },
-  { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', '*.{js,mjs}', 'studio/**/*.{js,mjs}'],
+  { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', 'api/**/*.js', '*.{js,mjs}', 'studio/**/*.{js,mjs}'],
     languageOptions: { globals: globals.node, ecmaVersion: 'latest', sourceType: 'module' },
     rules: js.configs.recommended.rules,
   },

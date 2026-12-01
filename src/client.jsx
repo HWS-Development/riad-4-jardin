@@ -1,6 +1,7 @@
 import { hydrateRoot, createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { resolveRoute } from './site/routes.js';
+import { startLiveContent, applyLiveSeo } from './content/live.js';
 
 const loaders = {
   home: () => import('./pages/Home.jsx'),
@@ -19,8 +20,13 @@ export async function hydrate() {
   const payload = document.getElementById('page-data');
   const data = payload ? JSON.parse(payload.textContent) : await fetch(`/__content?path=${encodeURIComponent(location.pathname)}`).then(r => r.json());
   const { default: Page } = await loaders[data.pageId || resolveRoute(location.pathname).id]();
+  let reactRoot;
   await new Promise(resolve => {
-    if (payload) hydrateRoot(root, <App Page={Page} data={data} onHydrated={resolve} />);
-    else createRoot(root).render(<App Page={Page} data={data} onHydrated={resolve} />);
+    if (payload) reactRoot = hydrateRoot(root, <App Page={Page} data={data} onHydrated={resolve} />);
+    else { reactRoot = createRoot(root); reactRoot.render(<App Page={Page} data={data} onHydrated={resolve} />); }
   });
+  startLiveContent({ initial: data, onData(next) {
+    reactRoot.render(<App Page={Page} data={next} />);
+    applyLiveSeo(next.seoHead, document);
+  } });
 }

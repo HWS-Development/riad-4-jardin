@@ -1,5 +1,16 @@
 # Publication — état et procédure
 
+## Mise à jour : runtime Sanity sans rebuild de contenu (pas encore publié)
+
+Le nouveau runtime décrit dans `CMS.md` est construit et testé localement. La réponse publique de `https://riad4jardins.com/fr/` indique toujours `Server: Vercel` et ne contient pas encore `X-HWS-Runtime: sanity-live-v1`. Aucun changement d’hébergement/DNS n’a été effectué pour cette évolution.
+
+- Déploiement **initial du code** indispensable ; ensuite, une publication Sanity ne nécessite plus de build. Garder l’intégration Git pour les changements de code.
+- Vercel : `api/render.js` utilise le bundle généré `.ssr/live/entry.js`, prend en charge HTML/JSON/WebP/SSE ; durée maximale de fonction 60 s, flux SSE renouvelé avant 45 s. Les rewrites de `vercel.json` conservent la politique de migration et de slash.
+- Cloudflare Pages : sortie `dist`, Worker avancé `_worker.js` et `_routes.json`. Ne pas imposer de cache HTML/API qui contredirait les headers `no-store`. Vérifier runtime, streaming, ressources et quotas sur le projet cible ; ne pas souscrire d’offre payante automatiquement.
+- Le postbuild conserve la finalisation des médias locaux quand son catalogue existe, puis embarque le template **après** son fingerprint. Sur un dépôt sans catalogue local, seule la préparation du runtime s’exécute.
+- La copie de travail initiale était partielle (HEAD `ad4846b`, sans remote). Les objets Git ont été récupérés sans toucher à ses fichiers, puis les seuls changements temps réel ont été réintégrés dans un checkout de livraison séparé basé sur GitHub `main` (`5cd0969807593125777f342626e2c48d5bb9b742`, « Add explicit cookie consent controls »). Les suppressions de documents/images et le catalogue local non committé sont laissés intacts dans la copie initiale ; ils ne font pas partie de cette livraison.
+- L’acceptation production reste à faire : header runtime, pages FR/EN, sitemap dynamique, images nouvelles, SSE, consentement et publication/restauration CMS réelle. Les essais actuels ne sont pas une preuve de déploiement.
+
 > **Orientation confirmée : React prérendu + Sanity Free.** WordPress/IONOS reste une option archivée, non mise en œuvre. Le Studio est réellement déployé ; le nouveau site et sa publication automatique sur le domaine public restent à raccorder au bon hébergement.
 
 ## État constaté au 01/11/2026

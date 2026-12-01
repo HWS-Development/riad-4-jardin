@@ -97,3 +97,15 @@ Ce sont des mesures de laboratoire. L’INP terrain, les données CrUX, l’inde
 | GA4 / Search Console | PARTIAL | Tag principal intégré et accès aux deux propriétés annoncé ; après mise en ligne, soumettre le sitemap et lancer le changement d’adresse Search Console |
 
 **Conclusion : le CMS Free, son Studio hébergé, les contenus et le raccordement au générateur sont vérifiés. La mise à jour automatique du site public n’est pas présentée comme achevée tant que l’hébergement et le déploiement ne sont pas raccordés et testés.**
+# Vérification additionnelle — synchronisation Sanity sans rebuild
+
+**Portée : implémentation locale, pas de rollout production déclaré.**
+
+- Build de production réussi ; runtime portable SSR généré avec le template et les assets versionnés existants.
+- Tests d’intégration : publication A → B sans compilation entre les lectures ; HTML visible et SEO à jour, séparation FR/EN, images/recadrages WebP, sitemap et lastmod, exclusion des brouillons/releases, retrait de champ/dépublication, 404, validation des URLs d’image contre SSRF, erreurs CMS 503 et maintien du secours non caché.
+- Tests navigateur contrôlés `npm run test:live` sur 1440×900 et mobile iPhone 13/Chromium : SSE réel entre le serveur fixture et le navigateur, mise à jour sans navigation, saisie e-mail conservée, métadonnées actualisées, HTML frais d’une nouvelle requête, absence de débordement horizontal, panne API puis reconnexion, aucune erreur JavaScript. Les publications sont des fixtures locales : aucune écriture sur le contenu public Sanity.
+- Lecture en ligne non destructive : le runtime interroge réellement les **21 documents publiés** Sanity ; une image transformée renvoie `200 image/webp` (120 410 octets pour l’exemple testé), le relais SSE reçoit réellement un événement **welcome** Sanity. Cela confirme le transport local, pas le déploiement ni la latence de publication en production.
+- Captures : `test-results/live-open-page-receives-publi-*/live-publication.png` et mesure locale `controlled-publication-latency.json`. Ces durées ne sont pas des garanties de latence Internet.
+- Consentement existant préservé : GA reste en `text/plain` / catégorie analytics ; la mise à jour SEO ne réexécute pas les scripts analytics.
+- Checkout propre de livraison : build, 18 tests d’intégration, lint et 2 tests navigateur réussis. Propagation mesurée **localement avec CMS contrôlé** : 19 ms sur ordinateur et 49 ms sur mobile ; pas une mesure Internet. `cross-spawn` corrigé de 7.0.6 à 7.1.2 ; audit npm au seuil high réussi, avec 5 avis low/moderate préexistants restants (dont i18next, dont la correction nécessite une migration majeure).
+- À vérifier après déploiement initial : publication et restauration d’un contenu réel, streaming sur l’hébergeur, contrôle de cache, vrai nouveau fichier image, quotas, responsive/performances production et rôle d’un éventuel ancien webhook de build.

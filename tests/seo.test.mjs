@@ -61,7 +61,8 @@ test('every localized document ships complete SEO and visible content before Jav
     assert(!html.includes('aggregateRating'), 'Do not mark up unverified reviews.');
     assert($('meta[property="og:image"]').attr('content').startsWith('https://riad4jardins.com/media/'));
     assert.equal($(`script[src="https://www.googletagmanager.com/gtag/js?id=${site.googleTagId}"]`).length, 1);
-    assert($('head').html().includes(`gtag('config',"${site.googleTagId}")`));
+    assert($('head').html().includes(`gtag('config',"${site.googleTagId}",`));
+    assert.equal($(`script[src="https://www.googletagmanager.com/gtag/js?id=${site.googleTagId}"]`).attr('type'), 'text/plain', 'Analytics must remain consent-gated');
     $('main img').each((_, image) => {
       const element = $(image);
       assert(element.attr('src').endsWith('.webp'), `${path}: non-WebP photograph`);
