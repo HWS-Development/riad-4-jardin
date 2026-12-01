@@ -1,6 +1,7 @@
 import { readFile, writeFile, rm, mkdir, access } from 'node:fs/promises';
 import { build, mergeConfig } from 'vite';
 import config from '../vite.config.js';
+import { pages, locales } from '../src/site/routes.js';
 
 // Preserve the existing optional local-media publication workflow. Repositories
 // without that separately managed catalogue still build without missing tools.
@@ -24,4 +25,12 @@ const bundle = await readFile(new URL('../.ssr/live/entry.js', import.meta.url),
 await writeFile(new URL('../dist/_worker.js', import.meta.url), bundle);
 await writeFile(new URL('../dist/_routes.json', import.meta.url), JSON.stringify({ version: 1, include: ['/*'], exclude: ['/assets/*', '/media/*', '/licenses/*', '/favicon.png'] }));
 await rm(new URL('../dist/.live/', import.meta.url), { recursive: true, force: true });
+if (process.env.VERCEL === '1') {
+  // Vercel tests the static filesystem before fallback rewrites. Canonical
+  // documents must not shadow the SSR function; the bundled fallback snapshot
+  // remains available in the function itself. Keep static files locally/Pages.
+  for (const path of [...pages.flatMap(page => locales.map(locale => `${page.paths[locale].slice(1)}index.html`)), 'sitemap.xml', 'llms.txt']) {
+    await rm(new URL(`../dist/${path}`, import.meta.url), { force: true });
+  }
+}
 console.log('Live CMS: portable SSR + publication SSE + same-origin WebP proxy; no content rebuild required.');

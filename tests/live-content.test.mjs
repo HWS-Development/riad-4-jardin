@@ -28,10 +28,10 @@ test('a publication changes HTML, metadata, image and sitemap without rebuilding
   assert.equal($('title').text(), 'Publication A | Riad 4 Jardins');
   assert(!$('main').text().includes('Brouillon secret'));
   assert(!$('main').text().includes('Future release'));
-  assert($('meta[property="og:image"]').attr('content').startsWith('https://riad4jardins.com/api/image?'));
+  assert($('meta[property="og:image"]').attr('content').startsWith('https://riad4jardins.com/api/image/?'));
   let payload = JSON.parse($('#page-data').text());
   assert.equal(payload.revisions['page-home-fr'], 'published-1');
-  assert(payload.media[payload.images['hero/hero.jpg'].src].src.includes('/api/image?'));
+  assert(payload.media[payload.images['hero/hero.jpg'].src].src.includes('/api/image/?'));
   assert.equal(payload.images['hero/hero.jpg'].alt, 'Photo publiée en direct');
   assert($('img').toArray().some(img => $(img).attr('src')?.includes('asset=' + image)));
   docs[0] = document('Publication B', 'published-2');
@@ -120,7 +120,7 @@ test('live client applies a published revision without reload and coalesces even
     if (requests === 1) await new Promise(resolve => { release = resolve; });
     return Response.json({ ...initial, revisions: { 'page-home-fr': requests === 1 ? 'a' : 'b' } });
   } });
-  assert.equal(Events.current.url, '/api/events?path=%2Ffr%2F');
+  assert.equal(Events.current.url, '/api/events/?path=%2Ffr%2F');
   Events.current.emit({ documentId: 'page-home-fr', resultRev: 'b' });
   release(); await new Promise(resolve => setTimeout(resolve, 30));
   assert.equal(requests, 2); assert.equal(updates.length, 1); assert.equal(updates[0].revisions['page-home-fr'], 'b');

@@ -49,7 +49,7 @@ export function liveMedia(snapshot, fallbackMedia) {
         const params = new URLSearchParams({ asset: asset.name, w: String(w) });
         if (values.some(Boolean)) params.set('rect', rect.join(','));
         if (portrait) params.set('portrait', '1');
-        return { src: `/api/image?${params}`, width: w };
+        return { src: `/api/image/?${params}`, width: w };
       });
       return { src: (variants.find(item => item.width >= 1024) || variants.at(-1)).src, srcSet: variants.map(item => `${item.src} ${item.width}w`).join(', '), variants };
     };

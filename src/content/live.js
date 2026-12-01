@@ -1,5 +1,5 @@
 export function listenerUrl(path) {
-  return `/api/events?${new URLSearchParams({ path })}`;
+  return `/api/events/?${new URLSearchParams({ path })}`;
 }
 
 export function applyLiveSeo(head, document) {
@@ -34,7 +34,7 @@ export function startLiveContent({ initial, onData, fetchImpl = fetch, EventSour
     try {
       while (dirty && !disposed) {
         dirty = false;
-        const response = await fetchImpl(`/api/content?path=${encodeURIComponent(initial.path)}`, { cache: 'no-store', signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]) });
+        const response = await fetchImpl(`/api/content/?path=${encodeURIComponent(initial.path)}`, { cache: 'no-store', signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]) });
         if (!response.ok) throw new Error('Content temporarily unavailable');
         const next = await response.json();
         if (next.path !== initial.path || next.locale !== initial.locale || next.pageId !== initial.pageId || !next.live || !next.revisions) throw new Error('Unexpected content response');
